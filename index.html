@@ -178,6 +178,11 @@
       .foto-banda img { width: 100%; height: 300px; object-fit: cover; object-position: center 55%; }
       .foto-banda figcaption { background: var(--surface); border: 1px solid var(--line); border-top: none; padding: 10px 16px; color: var(--ink-soft); font-size: 0.92rem; }
 
+      /* ---------- Ubicación ---------- */
+      .mapa { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); background: var(--surface); }
+      .mapa iframe { display: block; width: 100%; height: 360px; border: 0; }
+      .mapa-enlace { text-align: center; margin-top: 18px; }
+
       /* ---------- Habitaciones ---------- */
       .cuartos { display: grid; gap: 20px; grid-template-columns: 1fr; }
       @media (min-width: 860px) { .cuartos { grid-template-columns: repeat(3, 1fr); } }
@@ -494,6 +499,15 @@
             <p class="anticipo" id="total-anticipo"></p>
           </div>
         </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="t-ubicacion">
+        <div class="regla"></div>
+        <h2 class="titulo-seccion" id="t-ubicacion">Ubicación del hotel</h2>
+        <div class="mapa">
+          <iframe title="Mapa con la ubicación del Hotel Coral Cuernavaca Club, Temixco, Morelos" src="https://www.google.com/maps?q=Hotel+Coral+Cuernavaca+Club,+Temixco,+Morelos&amp;output=embed" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <p class="mapa-enlace"><a class="btn secundario" href="https://maps.app.goo.gl/mmtLC1zgf9eEVKUg6" target="_blank" rel="noopener">Abrir en Google Maps</a></p>
       </section>
 
       <section class="wrap" aria-labelledby="t-confirmar">
