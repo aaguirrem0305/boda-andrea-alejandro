@@ -116,7 +116,7 @@
       .hero .logo-aa {
         width: 132px; height: 132px; border-radius: 50%; object-fit: cover;
         background: #fff; border: 4px solid rgba(253, 251, 238, 0.95);
-        box-shadow: 0 8px 24px rgba(30, 63, 91, 0.45); margin-bottom: 16px;
+        box-shadow: 0 8px 24px rgba(30, 63, 91, 0.45); margin: 0 auto 16px;
       }
       .hero .lugar {
         letter-spacing: 0.22em; text-transform: uppercase; font-size: 0.82rem;
@@ -341,7 +341,7 @@
             <div class="unidad"><span class="numero" id="cuenta-segundos">--</span><span class="etiqueta">Segundos</span></div>
           </div>
           <p class="cuenta-mensaje" id="cuenta-mensaje" role="status">¡Llegó el gran día!</p>
-          <a class="btn" href="#armar">Armar mi paquete</a>
+          <div style="text-align:center;"><a class="btn" href="#armar">Armar mi paquete</a></div>
         </div>
       </div>
     </header>
@@ -350,7 +350,7 @@
       <section class="wrap" aria-labelledby="t-programa">
         <div class="regla"></div>
         <h2 class="titulo-seccion" id="t-programa">El fin de semana</h2>
-        <p class="bajada">Del viernes 12 al lunes 15 de noviembre de 2027 celebramos en el hotel. Tu paquete incluye la habitación y los alimentos de los días que te hospedes; además, la albercada del domingo va por cuenta de la fiesta.</p>
+        <p class="bajada">Del viernes 12 al lunes 15 de noviembre de 2027 celebramos en el hotel. Tu paquete incluye la habitación y los alimentos de los días que te hospedes; la albercada del domingo no está incluida ni va por cuenta de la fiesta.</p>
         <div class="programa">
           <article class="dia">
             <h3>Viernes 12</h3>
@@ -366,6 +366,7 @@
             <ul>
               <li>Desayuno <span>Jugo, huevos a la mexicana, chilaquiles verdes, frijoles refritos, pan dulce y pan salado</span></li>
               <li>¡La boda de Andrea y Alejandro!</li>
+              <li>Cena para todos los invitados</li>
             </ul>
           </article>
           <article class="dia">
@@ -373,7 +374,7 @@
             <p class="cuando">Despedida</p>
             <ul>
               <li>Desayuno <span>Jugo, huevos con jamón, chilaquiles verdes, frijoles refritos, pan dulce y pan salado</span></li>
-              <li>Albercada con todos los invitados</li>
+              <li>Albercada con todos los invitados <span>No incluida en el paquete ni por cuenta de la fiesta</span></li>
             </ul>
           </article>
           <article class="dia">
@@ -613,42 +614,47 @@
       var MENU_SABADO = "jugo, huevos a la mexicana, chilaquiles verdes, frijoles refritos, pan dulce y pan salado";
       var MENU_DOMINGO = "jugo, huevos con jamón, chilaquiles verdes, frijoles refritos, pan dulce y pan salado";
       var CENA_VIERNES = "Cena del viernes <span>— taquiza de pastor para darles la bienvenida</span>";
+      var CENA_SABADO = "Cena del sábado <span>— cena de la boda para todos los invitados</span>";
       var DES_SABADO = "Desayuno del sábado <span>— " + MENU_SABADO + "</span>";
       var DES_DOMINGO = "Desayuno del domingo <span>— " + MENU_DOMINGO + "</span>";
-      var ADEMAS = "Y además <span>— albercada del domingo con todos los invitados</span>";
+      var ADEMAS = "Nota <span>— la albercada del domingo no está incluida ni va por cuenta de la fiesta</span>";
       var ESTANCIAS = {
         completa: {
           nombre: "2 noches · viernes a domingo", formValor: "Viernes a domingo (2 noches)", noches: 2, alimAdulto: 810, alimNino: 690,
-          comidasCorto: "Cena viernes (taquiza de pastor) + Desayuno sábado + Desayuno domingo",
+          comidasCorto: "Cena viernes (taquiza de pastor) + Desayuno sábado + Cena sábado (boda) + Desayuno domingo",
           comidas: [
             CENA_VIERNES,
             DES_SABADO,
+            CENA_SABADO,
             DES_DOMINGO,
             ADEMAS
           ]
         },
         "vie-lun": {
           nombre: "3 noches · viernes a lunes", formValor: "Viernes a lunes (3 noches)", noches: 3, alimAdulto: 810, alimNino: 690,
-          comidasCorto: "Cena viernes (taquiza de pastor) + Desayuno sábado + Desayuno domingo",
+          comidasCorto: "Cena viernes (taquiza de pastor) + Desayuno sábado + Cena sábado (boda) + Desayuno domingo",
           comidas: [
             CENA_VIERNES,
             DES_SABADO,
+            CENA_SABADO,
             DES_DOMINGO,
             ADEMAS
           ]
         },
         "sab-dom": {
           nombre: "1 noche · sábado a domingo", formValor: "Sábado a domingo (1 noche)", noches: 1, alimAdulto: 210, alimNino: 200,
-          comidasCorto: "Desayuno domingo",
+          comidasCorto: "Cena sábado (boda) + Desayuno domingo",
           comidas: [
+            CENA_SABADO,
             DES_DOMINGO,
             ADEMAS
           ]
         },
         "sab-lun": {
           nombre: "2 noches · sábado a lunes", formValor: "Sábado a lunes (2 noches)", noches: 2, alimAdulto: 210, alimNino: 200,
-          comidasCorto: "Desayuno domingo",
+          comidasCorto: "Cena sábado (boda) + Desayuno domingo",
           comidas: [
+            CENA_SABADO,
             DES_DOMINGO,
             ADEMAS
           ]
