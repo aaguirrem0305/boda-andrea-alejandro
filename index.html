@@ -305,7 +305,6 @@
             <p class="cuando">Despedida</p>
             <ul>
               <li>Desayuno <span>Jugo, huevos con jamón, chilaquiles verdes, frijoles refritos, pan dulce y pan salado</span></li>
-              <li>Albercada <span>incluida en el paquete de viernes a domingo</span></li>
             </ul>
           </article>
         </div>
@@ -531,16 +530,14 @@
       var CENA_VIERNES = "Cena del viernes <span>— taquiza de pastor para darles la bienvenida</span>";
       var DES_SABADO = "Desayuno del sábado <span>— " + MENU_SABADO + "</span>";
       var DES_DOMINGO = "Desayuno del domingo <span>— " + MENU_DOMINGO + "</span>";
-      var ALBERCADA = "Albercada del domingo <span>— tarde de alberca incluida en tu paquete</span>";
       var ESTANCIAS = {
         completa: {
           nombre: "2 noches · viernes a domingo", formValor: "Viernes a domingo (2 noches)", noches: 2, alimAdulto: 1130, alimNino: 990,
-          comidasCorto: "Cena viernes (taquiza de pastor) + Desayuno sábado + Desayuno domingo + Albercada domingo",
+          comidasCorto: "Cena viernes (taquiza de pastor) + Desayuno sábado + Desayuno domingo",
           comidas: [
             CENA_VIERNES,
             DES_SABADO,
-            DES_DOMINGO,
-            ALBERCADA
+            DES_DOMINGO
           ]
         },
         "sab-dom": {
@@ -917,7 +914,7 @@
         parrafo("Nota, en caso de cancelación no se devuelve anticipo.", X, ANCHO, 5);
         doc.setFont("helvetica", "normal");
         parrafo("La liquidación de la habitación deberá estar cubierta antes del 30 de septiembre o se perderá la reservación.", X, ANCHO, 5);
-        parrafo("Anticipo antes Enero 31 del 2027.", X, ANCHO, 5);
+        parrafo("Anticipo antes del 28 de febrero del 2027.", X, ANCHO, 5);
         y += 2;
         parrafo("Guarda tu comprobante de pago. Si tienes alguna duda sobre tu reservación, escribe a los novios.", X, ANCHO, 5);
         y += 4;
