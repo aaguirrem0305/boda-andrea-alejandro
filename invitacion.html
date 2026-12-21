@@ -170,7 +170,7 @@ tick();setInterval(tick,1000);
 <section id="hospedaje">
   <h2>Hospedaje</h2>
   <p>Preparamos paquetes de hospedaje en el Coral Cuernavaca Resort &amp; Spa para que te quedes con nosotros todo el fin de semana.</p>
-  <a class="btn alt" href="https://aaguirrem0305.github.io/boda-andrea-alejandro/">Ver paquetes y reservar</a>
+  <a class="btn alt" id="btn-hospedaje" href="https://aaguirrem0305.github.io/boda-andrea-alejandro/">Ver paquetes y reservar</a>
 </section>
 
 <section id="confirmacion">
@@ -193,9 +193,13 @@ tick();setInterval(tick,1000);
     info.innerHTML='<span style="display:block;text-align:center">Invitación para:</span><span style="display:block;text-align:center;font-family:Birthstone,cursive;font-size:2.4rem;line-height:1.15;color:var(--azul)">'+nombre+'</span>'+(pases?'<span style="display:block;text-align:center">Pases: '+pases+'</span>':''); info.style.textAlign='center';
     info.style.display='block';
     var clave='confirmado:'+nombre.toLowerCase();
+    var urlHospedaje='https://aaguirrem0305.github.io/boda-andrea-alejandro/?i='+encodeURIComponent(nombre.replace(/ /g,'_'))+(pases?'&p='+encodeURIComponent(pases):'');
+    var btnHosp=document.getElementById('btn-hospedaje');
+    if(btnHosp) btnHosp.href=urlHospedaje;
     var msg=document.getElementById('mensaje-confirmacion');
     function gracias(){
       msg.innerHTML='<p style="margin:0;text-align:center">\u00a1Gracias por confirmar!</p><p style="margin:0;text-align:center;font-family:Birthstone,cursive;font-size:2.4rem;line-height:1.15;color:var(--azul)">'+nombre+'</p><p style="margin:0;text-align:center">Te esperamos.</p>';
+      msg.innerHTML+='<p style="margin:14px 0 0;text-align:center"><a class="btn alt" href="'+urlHospedaje+'">Reservar hospedaje</a></p>';
       msg.style.display='block';
       btn.disabled=true; btn.textContent='Asistencia confirmada \u2713';
       btn.style.opacity='.65'; btn.style.cursor='default';

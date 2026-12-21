@@ -295,6 +295,14 @@
       .opcion[aria-pressed="true"] small { color: #e7d9c3; }
       .total-box { background: #1e3f5b; color: #f7efe2; }
       .total-box .parcialidades { margin: 10px 0 0; font-size: 0.98rem; line-height: 1.65; }
+      #invitado-banner { display:none; text-align:center; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius); padding:18px; margin:22px 0 0; }
+      #invitado-banner .rotulo { font-family:"Montserrat","Jost",sans-serif; letter-spacing:.14em; text-transform:uppercase; font-size:.8rem; margin:0; }
+      #invitado-banner .nombre { font-family:"Birthstone",cursive; font-size:2.6rem; line-height:1.15; margin:2px 0; color:var(--ink); }
+      #invitado-banner .pases { margin:0; font-weight:600; }
+      .extras { display:grid; gap:12px; margin-top:14px; }
+      .extra-fila { display:flex; align-items:center; justify-content:space-between; gap:14px; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius); padding:12px 16px; }
+      .extra-fila .que strong { display:block; }
+      .extra-fila .que small { color:var(--ink-soft); }
       .nota-pdf {
         background: var(--green-soft); border: 1px solid var(--line); border-radius: var(--radius);
         padding: 14px 18px; font-weight: 600; margin: 18px 0 0;
@@ -316,6 +324,11 @@
     </header>
 
     <main>
+      <section class="wrap"><div id="invitado-banner" role="status">
+        <p class="rotulo">Reservación para:</p>
+        <p class="nombre" id="banner-nombre"></p>
+        <p class="pases" id="banner-pases"></p>
+      </div></section>
       <section class="wrap" aria-labelledby="t-programa">
         <div class="regla"></div>
         <h2 class="titulo-seccion" id="t-programa">El fin de semana</h2>
@@ -412,6 +425,8 @@
                 <small>Queen + sofacama (pequeño) + 2 individuales · hasta 6 personas</small>
               </button>
             </div>
+            <p class="ayuda" style="margin-top:16px">¿Necesitas más habitaciones? Agrega habitaciones extras para tu grupo.</p>
+            <div class="extras" id="extras"></div>
           </div>
 
           <div class="paso">
@@ -556,14 +571,49 @@
         }
       };
 
-      var estado = { hab: "estandar", estancia: "completa", adultos: 2, ninos: 0 };
+      var estado = { hab: "estandar", estancia: "completa", adultos: 2, ninos: 0,
+                     extras: { estandar: 0, junior: 0, master: 0 } };
+      // Enlace personalizado desde la invitación: ?i=Nombre_Con_Guiones&p=N
+      // (también ?invitado=&pases=). Los pases son el tope duro de huéspedes.
+      var _q = new URLSearchParams(location.search);
+      var INVITADO = (_q.get("invitado") || _q.get("i") || "").replace(/_/g, " ").trim();
+      var PASES = parseInt(_q.get("pases") || _q.get("p") || "", 10);
+      if (!(PASES > 0)) PASES = null;
+      function cantidades() {
+        var c = { estandar: estado.extras.estandar, junior: estado.extras.junior, master: estado.extras.master };
+        c[estado.hab] += 1;
+        return c;
+      }
+      function capacidadTotal() {
+        var c = cantidades(), t = 0;
+        for (var k in c) t += c[k] * HABITACIONES[k].maxPersonas;
+        return t;
+      }
+      function topeHuespedes() {
+        var cap = capacidadTotal();
+        return PASES ? Math.min(cap, PASES) : cap;
+      }
+      function detalleHabitaciones() {
+        var c = cantidades(), partes = [];
+        ["estandar", "junior", "master"].forEach(function (k) {
+          if (c[k] > 0) partes.push(c[k] + "\u00d7 " + HABITACIONES[k].formValor);
+        });
+        return partes.join(" + ");
+      }
+      function ajustarHuespedes() {
+        var tope = topeHuespedes();
+        if (estado.adultos > tope) estado.adultos = tope;
+        if (estado.adultos < 1) estado.adultos = 1;
+        if (estado.ninos > tope - estado.adultos) estado.ninos = Math.max(0, tope - estado.adultos);
+      }
       var fmt = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
 
       function $(id) { return document.getElementById(id); }
 
       function calcular() {
-        var h = HABITACIONES[estado.hab], e = ESTANCIAS[estado.estancia];
-        var total = e.noches * h.precioNoche + estado.adultos * e.alimAdulto + estado.ninos * e.alimNino;
+        var e = ESTANCIAS[estado.estancia], c = cantidades(), cuartos = 0;
+        for (var k in c) cuartos += c[k] * HABITACIONES[k].precioNoche;
+        var total = e.noches * cuartos + estado.adultos * e.alimAdulto + estado.ninos * e.alimNino;
         var pago1 = Math.round(total * 0.35);
         var pago2 = Math.round(total * 0.35);
         var pago3 = total - pago1 - pago2;
@@ -571,14 +621,16 @@
       }
 
       function maxNinos() {
-        return HABITACIONES[estado.hab].maxPersonas - estado.adultos;
+        return topeHuespedes() - estado.adultos;
       }
 
       function renderAdultos() {
         var h = HABITACIONES[estado.hab];
         var seg = $("seg-adultos");
         seg.innerHTML = "";
-        h.adultosOpciones.forEach(function (n) {
+        var opciones = [];
+        for (var i = 1; i <= topeHuespedes(); i++) opciones.push(i);
+        opciones.forEach(function (n) {
           var b = document.createElement("button");
           b.type = "button";
           b.textContent = n;
@@ -591,7 +643,9 @@
           });
           seg.appendChild(b);
         });
-        $("nota-adultos").textContent = h.nota;
+        $("nota-adultos").textContent = PASES
+          ? "Tus pases permiten hasta " + PASES + (PASES === 1 ? " huésped" : " huéspedes") + " en total."
+          : h.nota;
       }
 
       function render() {
@@ -601,25 +655,30 @@
         $("ninos-menos").disabled = estado.ninos <= 0;
         $("ninos-mas").disabled = estado.ninos >= maxNinos();
         if (maxNinos() === 0) {
-          $("nota-ninos").textContent = "Con los adultos elegidos, la habitación ya está en su capacidad total.";
+          $("nota-ninos").textContent = PASES && estado.adultos >= PASES
+            ? "Ya llegaste al total de tus pases (" + PASES + ")."
+            : "Con los adultos elegidos, ya se llenó la capacidad de tus habitaciones.";
         } else {
-          $("nota-ninos").textContent = "Cuentan dentro de la capacidad total de la habitación (" +
-            HABITACIONES[estado.hab].maxPersonas + " personas).";
+          $("nota-ninos").textContent = "Cuentan dentro del total de huéspedes (hasta " +
+            topeHuespedes() + " personas" + (PASES ? ", según tus pases" : "") + ").";
         }
         var aviso = $("aviso-capacidad");
-        if (estado.ninos > 0 && estado.ninos >= maxNinos()) {
-          aviso.textContent = "Con esto la habitación llega a su capacidad total de " +
-            HABITACIONES[estado.hab].maxPersonas + " personas. Si tu grupo es más grande, elige una habitación mayor.";
+        if (estado.adultos + estado.ninos >= topeHuespedes()) {
+          aviso.textContent = PASES && PASES <= capacidadTotal()
+            ? "Con esto llegas al total de tus pases: " + PASES + (PASES === 1 ? " huésped." : " huéspedes.")
+            : "Con esto tus habitaciones llegan a su capacidad total de " + capacidadTotal() +
+              " personas. Si tu grupo es más grande, agrega una habitación extra.";
           aviso.classList.add("visible");
         } else {
           aviso.classList.remove("visible");
         }
+        renderExtras();
         // Total
         var r = calcular();
         var h = HABITACIONES[estado.hab], e = ESTANCIAS[estado.estancia];
         $("total-monto").textContent = fmt.format(r.total);
         var txtNinos = estado.ninos === 0 ? "sin niños" : (estado.ninos === 1 ? "1 niño" : estado.ninos + " niños");
-        $("total-detalle").textContent = h.nombre + " · " + e.nombre + " · " +
+        $("total-detalle").textContent = detalleHabitaciones() + " · " + e.nombre + " · " +
           estado.adultos + (estado.adultos === 1 ? " adulto" : " adultos") + " · " + txtNinos +
           " — habitación y alimentos incluidos";
         $("total-parcialidades").innerHTML =
@@ -635,11 +694,45 @@
         });
       }
 
+      function renderExtras() {
+        var caja = $("extras");
+        if (!caja) return;
+        caja.innerHTML = "";
+        ["estandar", "junior", "master"].forEach(function (k) {
+          var h = HABITACIONES[k];
+          var fila = document.createElement("div");
+          fila.className = "extra-fila";
+          var que = document.createElement("div");
+          que.className = "que";
+          que.innerHTML = "<strong>" + h.nombre + " extra</strong><small>Hasta " + h.maxPersonas + " personas</small>";
+          var st = document.createElement("div");
+          st.className = "stepper";
+          var menos = document.createElement("button");
+          menos.type = "button"; menos.textContent = "\u2212";
+          menos.setAttribute("aria-label", "Quitar una " + h.nombre + " extra");
+          menos.disabled = estado.extras[k] <= 0;
+          menos.addEventListener("click", function () {
+            if (estado.extras[k] > 0) { estado.extras[k]--; ajustarHuespedes(); render(); }
+          });
+          var valor = document.createElement("span");
+          valor.className = "valor"; valor.textContent = estado.extras[k];
+          valor.setAttribute("aria-live", "polite");
+          var mas = document.createElement("button");
+          mas.type = "button"; mas.textContent = "+";
+          mas.setAttribute("aria-label", "Agregar una " + h.nombre + " extra");
+          mas.disabled = estado.extras[k] >= 5;
+          mas.addEventListener("click", function () {
+            if (estado.extras[k] < 5) { estado.extras[k]++; ajustarHuespedes(); render(); }
+          });
+          st.appendChild(menos); st.appendChild(valor); st.appendChild(mas);
+          fila.appendChild(que); fila.appendChild(st);
+          caja.appendChild(fila);
+        });
+      }
+
       function elegirHabitacion(clave) {
         estado.hab = clave;
-        var h = HABITACIONES[clave];
-        if (estado.adultos > h.maxPersonas) estado.adultos = h.maxPersonas;
-        if (estado.ninos > maxNinos()) estado.ninos = maxNinos();
+        ajustarHuespedes();
         marcarGrupo("op-habitacion", "data-hab", clave);
         render();
       }
@@ -682,7 +775,7 @@
       // la izquierda. Si en el formulario alguien cambia alguno de esos
       // datos, el código ya no coincide y la reservación se rechaza.
       function codigoVerificacion(r) {
-        var texto = r.habForm + "|" + r.estForm + "|" + r.adultos + "|" + r.ninos + "|" + r.total;
+        var texto = (r.detalleHabitaciones || r.habForm) + "|" + r.estForm + "|" + r.adultos + "|" + r.ninos + "|" + r.total;
         var h = 0;
         for (var i = 0; i < texto.length; i++) {
           h = (h * 31 + texto.charCodeAt(i)) % 100000;
@@ -707,7 +800,9 @@
         datos.append("entry.1837411360", r.habForm);
         datos.append("entry.208430151", r.estForm);
         datos.append("entry.1475510576", String(r.total));
-        var comentario = "Código: " + codigoVerificacion(r);
+        var comentario = "Código: " + codigoVerificacion(r) +
+          " — Habitaciones: " + r.detalleHabitaciones +
+          (r.pases ? " · Pases: " + r.pases : "");
         if (r.observaciones) comentario += " — " + r.observaciones;
         datos.append("entry.1595876637", comentario);
         datos.append("fvv", "1");
@@ -766,7 +861,10 @@
           folio: "AA-" + Date.now().toString(36).toUpperCase().slice(-6),
           nombre: nombre, apellido: apellido, telefono: telefono, correo: correo,
           observaciones: obs,
-          habitacion: h.nombre + " (" + h.camas + ")",
+          habitacion: detalleHabitaciones() === "1\u00d7 " + h.formValor
+            ? h.nombre + " (" + h.camas + ")" : detalleHabitaciones(),
+          detalleHabitaciones: detalleHabitaciones(),
+          pases: PASES,
           habForm: h.formValor,
           estancia: e.nombre,
           estForm: e.formValor,
@@ -963,6 +1061,24 @@
         }
       });
 
+      // Personalización desde la invitación y tope inicial por pases.
+      if (INVITADO || PASES) {
+        $("banner-nombre").textContent = INVITADO;
+        $("banner-pases").textContent = PASES
+          ? "Pases: " + PASES + " · Puedes hospedar hasta " + PASES + (PASES === 1 ? " persona" : " personas")
+          : "";
+        $("invitado-banner").style.display = "block";
+        if (INVITADO && !$("f-nombre").value) {
+          var partes = INVITADO.split(" ");
+          if (partes.length > 1) {
+            $("f-nombre").value = partes.slice(0, -1).join(" ");
+            $("f-apellido").value = partes[partes.length - 1];
+          } else {
+            $("f-nombre").value = INVITADO;
+          }
+        }
+      }
+      ajustarHuespedes();
       render();
     </script>
 
