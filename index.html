@@ -1114,11 +1114,14 @@
         estado.hab = PASES <= 2 ? "estandar" : (PASES === 3 ? "junior" : "master");
         marcarGrupo("op-habitacion", "data-hab", estado.hab);
         if (PASES > 2) {
-          // Estándar deshabilitada: solo es para 2 personas.
+          // La Estándar no aparece: solo es para 2 personas.
           var btnEst = document.querySelector('#op-habitacion .opcion[data-hab="estandar"]');
-          btnEst.disabled = true;
-          btnEst.querySelector("small").textContent =
-            "2 camas individuales · hasta 2 personas · no alcanza para tu grupo";
+          if (btnEst) btnEst.style.display = "none";
+          var cardEst = document.querySelector('[data-elegir="estandar"]');
+          if (cardEst) {
+            var art = cardEst.closest("article") || cardEst.parentElement;
+            if (art) art.style.display = "none";
+          }
         }
         var nota = $("nota-recomendacion");
         if (PASES === 4) {
