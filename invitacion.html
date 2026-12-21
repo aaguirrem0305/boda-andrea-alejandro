@@ -192,7 +192,7 @@ tick();setInterval(tick,1000);
     var info=document.getElementById('invitado-info');
     info.innerHTML='<span style="display:block;text-align:center">Invitación para:</span><span style="display:block;text-align:center;font-family:Birthstone,cursive;font-size:2.4rem;line-height:1.15;color:var(--azul)">'+nombre+'</span>'+(pases?'<span style="display:block;text-align:center">Pases: '+pases+'</span>':''); info.style.textAlign='center';
     info.style.display='block';
-    var clave='confirmado:'+nombre.toLowerCase();
+    var clave='confirmado-v2:'+nombre.toLowerCase();
     var nPases=parseInt(pases,10); if(!(nPases>=1&&nPases<=6)) nPases=2;
     var urlHospedaje='https://aaguirrem0305.github.io/boda-andrea-alejandro/opciones-hospedaje-'+nPases+'-pases.pdf';
     var btnHosp=document.getElementById('btn-hospedaje');
