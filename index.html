@@ -1089,15 +1089,6 @@
           ? '<span style="display:block;text-align:center">Puedes hospedar hasta ' + PASES + (PASES === 1 ? " persona" : " personas") + '</span>'
           : "";
         $("invitado-banner").style.display = "block";
-        if (INVITADO && !$("f-nombre").value) {
-          var partes = INVITADO.split(" ");
-          if (partes.length > 1) {
-            $("f-nombre").value = partes.slice(0, -1).join(" ");
-            $("f-apellido").value = partes[partes.length - 1];
-          } else {
-            $("f-nombre").value = INVITADO;
-          }
-        }
       }
       ajustarHuespedes();
       render();
