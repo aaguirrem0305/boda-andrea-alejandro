@@ -293,6 +293,10 @@
       }
       .opcion[aria-pressed="true"] { border-color: var(--gold); background: #1e3f5b; color: #f7efe2; }
       .opcion[aria-pressed="true"] small { color: #e7d9c3; }
+      .opcion:disabled { opacity: .45; cursor: not-allowed; }
+      #op-habitacion .opcion { min-height: 96px; padding: 18px; }
+      #op-habitacion .opcion strong { font-size: 1.3rem; }
+      .nota-recomendacion { display:none; background:#fdf1e7; border:1.5px solid var(--gold); border-radius:var(--radius); padding:14px 18px; margin-top:14px; font-size:1.05rem; line-height:1.45; }
       .total-box { background: #1e3f5b; color: #f7efe2; }
       .total-box .parcialidades { margin: 10px 0 0; font-size: 0.98rem; line-height: 1.65; }
       #invitado-banner { display:none; text-align:center; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius); padding:18px; margin:22px 0 0; }
@@ -303,16 +307,6 @@
       .extra-fila { display:flex; align-items:center; justify-content:space-between; gap:14px; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius); padding:12px 16px; }
       .extra-fila .que strong { display:block; }
       .extra-fila .que small { color:var(--ink-soft); }
-      .opciones-pases { display:grid; gap:14px; margin-top:14px; }
-      .opcion-pases { width:100%; text-align:left; background:var(--surface); border:2.5px solid var(--line); border-radius:var(--radius); padding:20px; cursor:pointer; font:inherit; color:var(--ink); min-height:104px; }
-      .opcion-pases strong { display:block; font-size:1.35rem; line-height:1.25; margin-bottom:6px; }
-      .opcion-pases .cap { display:block; font-size:1.05rem; color:var(--ink-soft); margin-bottom:8px; }
-      .opcion-pases .precio { display:block; font-size:1.5rem; font-weight:800; }
-      .opcion-pases .incluye { display:block; font-size:1rem; color:var(--ink-soft); }
-      .opcion-pases[aria-pressed="true"] { border-color:var(--gold); background:#1e3f5b; color:#f7efe2; box-shadow:0 0 0 3px rgba(233,160,79,.35); }
-      .opcion-pases[aria-pressed="true"] .cap, .opcion-pases[aria-pressed="true"] .incluye { color:#e7d9c3; }
-      .opcion-pases .elegida { display:none; font-weight:800; margin-top:8px; }
-      .opcion-pases[aria-pressed="true"] .elegida { display:block; }
       .contador .stepper button { width:64px; height:64px; font-size:2rem; }
       .contador .stepper .valor { font-size:1.8rem; min-width:56px; text-align:center; }
       .nota-pdf {
@@ -423,7 +417,6 @@
           <div class="paso">
             <h3><span class="num">1</span><span id="paso1-titulo">Tipo de habitación</span></h3>
             <p class="ayuda" id="paso1-ayuda">Toca la habitación que quieres para tu grupo.</p>
-            <div class="opciones-pases" id="opciones-pases" role="group" aria-label="Opciones de habitaciones para tus pases" style="display:none"></div>
             <div class="opciones tres" id="op-habitacion" role="group" aria-label="Tipo de habitación">
               <button type="button" class="opcion" data-hab="estandar" aria-pressed="true">
                 <strong>Estándar</strong>
@@ -438,8 +431,9 @@
                 <small>Queen + sofacama (pequeño) + 2 individuales · hasta 6 personas</small>
               </button>
             </div>
+            <p class="nota-recomendacion" id="nota-recomendacion" role="note"></p>
             <div id="extras-bloque">
-              <p class="ayuda" style="margin-top:16px">¿Necesitas más habitaciones? Agrega habitaciones extras para tu grupo.</p>
+              <p class="ayuda" id="extras-ayuda" style="margin-top:16px">¿Necesitas más habitaciones? Agrega habitaciones extras para tu grupo.</p>
               <div class="extras" id="extras"></div>
             </div>
           </div>
@@ -591,7 +585,7 @@
       };
 
       var estado = { hab: "estandar", estancia: "completa", adultos: 2, ninos: 0,
-                     extras: { estandar: 0, junior: 0, master: 0 }, combo: null };
+                     extras: { estandar: 0, junior: 0, master: 0 } };
       // Enlace personalizado desde la invitación: ?i=Nombre_Con_Guiones&p=N
       // (también ?invitado=&pases=). Los pases son el tope duro de huéspedes.
       var _q = new URLSearchParams(location.search);
@@ -619,109 +613,23 @@
         });
         return partes.join(" + ");
       }
-      // Opciones listas para picar según los pases: combinaciones sencillas
-      // de 1 a 3 habitaciones que cubren a todo el grupo, de menor a mayor
-      // precio. Sin combinaciones absurdas: la capacidad no pasa de
-      // pases + 4 y las de 3 habitaciones solo si casi no sobra lugar.
-      function combosParaPases(pases) {
-        // Solo 3 opciones base: Estándar, Junior Suite y Master Suite.
-        // Con 4, 5 o 6 pases no se ofrece la Estándar sola.
-        var defs;
-        if (pases <= 2) {
-          defs = [{ estandar: 1 }, { junior: 1 }, { master: 1 }];
-        } else if (pases === 3) {
-          defs = [{ junior: 1 }, { master: 1 }];
-        } else if (pases === 4) {
-          defs = [{ junior: 1 },
-                  { master: 1, recomendada: true,
-                    nota: "Recomendada: el sofacama de la Junior Suite es pequeño." }];
-        } else {
-          // 5 y 6 pases: se recomienda rentar habitación extra, porque el
-          // sofá-cama de la Junior y la Master es pequeño.
-          defs = [{ master: 1 },
-                  { junior: 1, estandar: 1, recomendada: true,
-                    nota: "Recomendada: con habitación extra duermen más cómodos, el sofá-cama es pequeño." },
-                  { master: 1, estandar: 1, recomendada: true,
-                    nota: "Recomendada: con habitación extra duermen más cómodos, el sofá-cama es pequeño." }];
-        }
-        return defs.map(function (d) {
-          var c = { estandar: d.estandar || 0, junior: d.junior || 0, master: d.master || 0 };
-          var cap = 0, precio = 0, cuartos = 0;
-          ["estandar", "junior", "master"].forEach(function (k) {
-            cap += c[k] * HABITACIONES[k].maxPersonas;
-            precio += c[k] * HABITACIONES[k].precioNoche;
-            cuartos += c[k];
-          });
-          return { cuentas: c, cuartos: cuartos, capacidad: cap, precioCuartos: precio,
-                   recomendada: !!d.recomendada, nota: d.nota || "" };
-        });
+      // Con 5 o 6 pases se puede agregar UNA habitación extra para
+      // dormir más cómodos (el sofá-cama es pequeño). Sin pases, hasta
+      // 5 extras de cada tipo, como antes.
+      function totalExtras() {
+        return estado.extras.estandar + estado.extras.junior + estado.extras.master;
       }
-      function nombreCombo(c) {
-        var partes = [];
-        [["estandar", "Estándar", "Estándar"], ["junior", "Junior Suite", "Junior Suite"],
-         ["master", "Master Suite", "Master Suite"]].forEach(function (t) {
-          var n = c[t[0]];
-          if (n > 0) partes.push(n + (n === 1 ? " habitación " : " habitaciones ") + t[1]);
-        });
-        return partes.join(" + ");
-      }
-      function claveCombo(c) { return c.estandar + "-" + c.junior + "-" + c.master; }
-      function aplicarCombo(combo) {
-        var c = combo.cuentas;
-        estado.combo = claveCombo(c);
-        // La habitación principal es la más grande del combo; el resto
-        // viaja como extras, para que el registro reciba el mismo detalle.
-        estado.hab = c.master > 0 ? "master" : (c.junior > 0 ? "junior" : "estandar");
-        estado.extras = { estandar: c.estandar, junior: c.junior, master: c.master };
-        estado.extras[estado.hab] -= 1;
-        marcarGrupo("op-habitacion", "data-hab", estado.hab);
-      }
-      function totalCombo(combo) {
-        var e = ESTANCIAS[estado.estancia];
-        return e.noches * combo.precioCuartos + estado.adultos * e.alimAdulto + estado.ninos * e.alimNino;
-      }
-      function renderOpcionesPases() {
-        var caja = $("opciones-pases");
-        if (!caja || !PASES) return;
-        caja.innerHTML = "";
-        combosParaPases(PASES).forEach(function (combo, i) {
-          var b = document.createElement("button");
-          b.type = "button";
-          b.className = "opcion-pases";
-          var elegida = estado.combo === claveCombo(combo.cuentas);
-          b.setAttribute("aria-pressed", elegida ? "true" : "false");
-          b.innerHTML = "<strong>Opción " + (i + 1) + ": " + nombreCombo(combo.cuentas) +
-            (combo.recomendada ? " ⭐ Recomendada" : "") + "</strong>" +
-            '<span class="cap">Para hasta ' + combo.capacidad + " personas</span>" +
-            (combo.nota ? '<span class="cap">' + combo.nota + "</span>" : "") +
-            '<span class="precio">Total: ' + fmt.format(totalCombo(combo)) + "</span>" +
-            '<span class="incluye">Habitaciones y alimentos incluidos</span>' +
-            '<span class="elegida">✓ Esta es la que elegiste</span>';
-          b.addEventListener("click", function () {
-            aplicarCombo(combo);
-            ajustarHuespedes();
-            render();
-          });
-          caja.appendChild(b);
-        });
-      }
-      // Con pases, una extra solo se suma si la capacidad actual no alcanza
-      // para hospedar a todos los pases (los pases incluyen al invitado).
       function puedeAgregarExtra(k) {
-        if (estado.extras[k] >= 5) return false;
-        return PASES ? capacidadTotal() < PASES : true;
+        if (PASES) return PASES >= 5 && totalExtras() < 1;
+        return estado.extras[k] < 5;
       }
       function revalidarExtras() {
         if (!PASES) return;
-        // Quita extras que ya no hacen falta (p. ej. al subir la principal).
-        var cambio = true;
-        while (cambio) {
-          cambio = false;
-          for (var k of ["estandar", "junior", "master"]) {
-            if (estado.extras[k] > 0 &&
-                capacidadTotal() - HABITACIONES[k].maxPersonas >= PASES) {
-              estado.extras[k]--; cambio = true;
-            }
+        // Con menos de 5 pases no hay habitación extra; con 5 o 6, máximo una.
+        if (PASES < 5) estado.extras = { estandar: 0, junior: 0, master: 0 };
+        while (totalExtras() > 1) {
+          for (var k of ["master", "junior", "estandar"]) {
+            if (estado.extras[k] > 0) { estado.extras[k]--; break; }
           }
         }
       }
@@ -783,7 +691,7 @@
         } else {
           aviso.classList.remove("visible");
         }
-        if (PASES) renderOpcionesPases(); else renderExtras();
+        renderExtras();
         // Total
         var r = calcular();
         var h = HABITACIONES[estado.hab], e = ESTANCIAS[estado.estancia];
@@ -842,7 +750,8 @@
       }
 
       function elegirHabitacion(clave) {
-        estado.combo = null;
+        // La Estándar solo está habilitada con 2 pases o menos.
+        if (PASES && PASES > 2 && clave === "estandar") return;
         estado.hab = clave;
         revalidarExtras();
         ajustarHuespedes();
@@ -855,7 +764,7 @@
       });
       document.querySelectorAll("[data-elegir]").forEach(function (b) {
         b.addEventListener("click", function () {
-          if (!PASES) elegirHabitacion(b.getAttribute("data-elegir"));
+          elegirHabitacion(b.getAttribute("data-elegir"));
           document.getElementById("armar").scrollIntoView({ behavior: "smooth" });
         });
       });
@@ -1191,16 +1100,31 @@
       if (PASES) {
         estado.adultos = PASES;
         estado.ninos = 0;
-        var opciones = combosParaPases(PASES);
-        if (opciones.length) {
-          var rec = opciones.filter(function (o) { return o.recomendada; })[0];
-          aplicarCombo(rec || opciones[0]);
+        // Habitación preseleccionada según pases; el invitado puede cambiarla.
+        estado.hab = PASES <= 2 ? "estandar" : (PASES === 3 ? "junior" : "master");
+        marcarGrupo("op-habitacion", "data-hab", estado.hab);
+        if (PASES > 2) {
+          // Estándar deshabilitada: solo es para 2 personas.
+          var btnEst = document.querySelector('#op-habitacion .opcion[data-hab="estandar"]');
+          btnEst.disabled = true;
+          btnEst.querySelector("small").textContent =
+            "2 camas individuales · hasta 2 personas · no alcanza para tu grupo";
         }
-        $("paso1-titulo").textContent = "Elige tus habitaciones";
-        $("paso1-ayuda").textContent = "Estas opciones ya están hechas para tu grupo. Solo toca la que más te guste.";
-        $("opciones-pases").style.display = "grid";
-        $("op-habitacion").style.display = "none";
-        $("extras-bloque").style.display = "none";
+        var nota = $("nota-recomendacion");
+        if (PASES === 4) {
+          nota.innerHTML = "<strong>⭐ Recomendada: Master Suite.</strong> " +
+            "El sofacama de la Junior Suite es pequeño; en la Master duermen más cómodos.";
+          nota.style.display = "block";
+        } else if (PASES >= 5) {
+          nota.innerHTML = "<strong>⭐ Te recomendamos rentar una habitación extra.</strong> " +
+            "El sofá-cama de la Junior Suite y de la Master Suite es pequeño; " +
+            "con una habitación extra duermen más cómodos.";
+          nota.style.display = "block";
+          $("extras-ayuda").textContent =
+            "Si quieres, agrega una habitación extra para tu grupo:";
+        }
+        // La habitación extra solo se ofrece con 5 o 6 pases.
+        if (PASES < 5) $("extras-bloque").style.display = "none";
       }
       ajustarHuespedes();
       render();
