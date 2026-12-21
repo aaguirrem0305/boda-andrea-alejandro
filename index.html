@@ -1085,8 +1085,8 @@
       // Personalización desde la invitación y tope inicial por pases.
       if (INVITADO || PASES) {
         $("banner-nombre").textContent = INVITADO;
-        $("banner-pases").textContent = PASES
-          ? "Pases: " + PASES + " · Puedes hospedar hasta " + PASES + (PASES === 1 ? " persona" : " personas")
+        $("banner-pases").innerHTML = PASES
+          ? '<span style="display:block;text-align:center">Puedes hospedar hasta ' + PASES + (PASES === 1 ? " persona" : " personas") + '</span>'
           : "";
         $("invitado-banner").style.display = "block";
         if (INVITADO && !$("f-nombre").value) {
