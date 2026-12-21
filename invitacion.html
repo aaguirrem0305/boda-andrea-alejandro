@@ -186,9 +186,30 @@ tick();setInterval(tick,1000);
     var info=document.getElementById('invitado-info');
     info.textContent='Invitación para: '+nombre+(pases?' · Pases: '+pases:'');
     info.style.display='block';
+    var clave='confirmado:'+nombre.toLowerCase();
+    var msg=document.getElementById('mensaje-confirmacion');
+    function gracias(){
+      msg.innerHTML='<p style="margin:0">\u00a1Gracias por confirmar, '+nombre+'! Te esperamos.</p>';
+      msg.style.display='block';
+      btn.disabled=true; btn.textContent='Asistencia confirmada \u2713';
+      btn.style.opacity='.65'; btn.style.cursor='default';
+    }
+    if(localStorage.getItem(clave)){ gracias(); }
     btn.onclick=function(){
-      var url='https://docs.google.com/forms/d/e/1FAIpQLSduRA446leU33l3kcRgG-FMunHwbAaVi8lxLQQbJrDlqvVi3A/viewform?usp=pp_url&entry.1347986643='+encodeURIComponent(nombre);
-      window.open(url,'_blank');
+      if(btn.disabled) return;
+      btn.disabled=true; btn.textContent='Confirmando\u2026';
+      var datos=new URLSearchParams();
+      datos.append('entry.1347986643',nombre);
+      datos.append('entry.22963632','S\u00ed, ah\u00ed estar\u00e9');
+      datos.append('entry.1843366262','Boda civil \u2014 viernes 12 de noviembre');
+      datos.append('entry.1843366262','Boda religiosa \u2014 s\u00e1bado 13 de noviembre');
+      datos.append('entry.451972685','Confirmaci\u00f3n autom\u00e1tica desde la invitaci\u00f3n personalizada'+(pases?' \u00b7 Pases: '+pases:''));
+      fetch('https://docs.google.com/forms/d/e/1FAIpQLSduRA446leU33l3kcRgG-FMunHwbAaVi8lxLQQbJrDlqvVi3A/formResponse',
+        {method:'POST',mode:'no-cors',body:datos})
+        .then(function(){ localStorage.setItem(clave,'1'); gracias(); })
+        .catch(function(){ btn.disabled=false; btn.textContent='Confirmar asistencia';
+          msg.innerHTML='<p style="margin:0">No se pudo registrar, revisa tu conexi\u00f3n e int\u00e9ntalo de nuevo.</p>';
+          msg.style.display='block'; });
     };
   }else{
     btn.onclick=function(){document.getElementById('mensaje-confirmacion').style.display='block';};
