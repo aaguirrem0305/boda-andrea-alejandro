@@ -701,9 +701,9 @@
           estado.adultos + (estado.adultos === 1 ? " adulto" : " adultos") + " · " + txtNinos +
           " — habitación y alimentos incluidos";
         $("total-parcialidades").innerHTML =
-          "Aparta tu lugar con el 35%: " + fmt.format(r.pago1) + " a más tardar el 31 de enero de 2027<br>" +
-          "Segundo pago 35%: " + fmt.format(r.pago2) + " a más tardar el 31 de mayo de 2027<br>" +
-          "Restante 30%: " + fmt.format(r.pago3) + " a más tardar el 30 de septiembre de 2027";
+          "Aparta tu lugar con el 35%: " + fmt.format(r.pago1) + " antes del 31 de enero de 2027<br>" +
+          "Segundo pago 35%: " + fmt.format(r.pago2) + " el 31 de mayo de 2027<br>" +
+          "Restante 30%: " + fmt.format(r.pago3) + " el 30 de septiembre de 2027";
       }
 
       function marcarGrupo(contenedorId, attr, valor) {
@@ -855,9 +855,9 @@
           "Estancia: " + r.estancia,
           "Huéspedes: " + r.huespedes,
           "Total del paquete: " + fmt.format(r.total),
-          "Apartado 35% (a más tardar el 31 de enero de 2027): " + fmt.format(r.pago1),
-          "Segundo pago 35% (a más tardar el 31 de mayo de 2027): " + fmt.format(r.pago2),
-          "Restante 30% (a más tardar el 30 de septiembre de 2027): " + fmt.format(r.pago3),
+          "Apartado 35% (antes del 31 de enero de 2027): " + fmt.format(r.pago1),
+          "Segundo pago 35% (31 de mayo de 2027): " + fmt.format(r.pago2),
+          "Restante 30% (30 de septiembre de 2027): " + fmt.format(r.pago3),
           r.observaciones ? "Observaciones: " + r.observaciones : null
         ].filter(Boolean).join("\n");
       }
@@ -947,8 +947,12 @@
         var NAVY = [30, 63, 91], PERI = [152, 159, 136], GOLD = [233, 160, 79],
             CREMA = [231, 217, 195], GRIS = [52, 92, 128], NEGRO = [35, 35, 35];
         var doc = new window.jspdf.jsPDF({ unit: "mm", format: "letter" });
-        // Logo A&A como marca de agua suave, centrado en la página.
-        doc.addImage(PDF_MARCA_AGUA, "JPEG", (215.9 - 130) / 2, (279.4 - 130) / 2, 130, 130);
+        // Logo A&A como marca de agua suave en mosaico, como en la página.
+        for (var fila = 0; fila < 5; fila++) {
+          for (var col = 0; col < 4; col++) {
+            doc.addImage(PDF_MARCA_AGUA, "JPEG", col * 67 - 31, fila * 66 - 31, 62, 62);
+          }
+        }
         var X = 20, ANCHO = 175.9, ETIQ = 42, VALOR = ANCHO - ETIQ;
         var y = 12;
 
@@ -999,14 +1003,14 @@
         doc.setFontSize(22);
         doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
         doc.text("Confirmación de reservación", X, y);
-        y += 7;
+        y += 14;
         doc.setFont("helvetica", "normal");
         doc.setFontSize(12);
         doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
         doc.text("Boda", X, y);
         // «Andrea & Alejandro» en Birthstone (imagen, tipografía de los novios).
         doc.addImage(PDF_NOMBRES, "PNG", X + 13, y - 8.5, 50.4, 11);
-        y += 6;
+        y += 9;
         var subLineas = doc.splitTextToSize("Coral Cuernavaca Resort & Spa, Temixco, Morelos", ANCHO);
         doc.text(subLineas, X, y);
         y += subLineas.length * 6 + 5;
@@ -1032,9 +1036,9 @@
         doc.setFont("helvetica", "normal");
         doc.setFontSize(11);
         doc.setTextColor(NEGRO[0], NEGRO[1], NEGRO[2]);
-        parrafo("Aparta tu lugar con el 35% (" + fmt.format(r.pago1) + ") a más tardar el 31 de enero de 2027. " +
-          "El segundo pago, 35% (" + fmt.format(r.pago2) + "), a más tardar el 31 de mayo de 2027. " +
-          "El restante 30% (" + fmt.format(r.pago3) + "), a más tardar el 30 de septiembre de 2027.", X, ANCHO, 5);
+        parrafo("Aparta tu lugar con el 35% (" + fmt.format(r.pago1) + ") antes del 31 de enero de 2027; " +
+          "el segundo pago, 35% (" + fmt.format(r.pago2) + "), el 31 de mayo, y el restante 30% (" +
+          fmt.format(r.pago3) + "), el 30 de septiembre de 2027.", X, ANCHO, 5);
         y += 3;
         tabla([
           ["Beneficiario", "Alejandro Aguirre Muñoz"],
@@ -1053,7 +1057,7 @@
         doc.setTextColor(NEGRO[0], NEGRO[1], NEGRO[2]);
         parrafo("En caso de cancelación no se devuelve lo apartado.", X, ANCHO, 5);
         doc.setFont("helvetica", "normal");
-        parrafo("El restante 30% deberá estar cubierto a más tardar el 30 de septiembre de 2027 o se perderá la reservación.", X, ANCHO, 5);
+        parrafo("Si el restante 30% no se cubre en esa fecha, se perderá la reservación.", X, ANCHO, 5);
         y += 2;
         parrafo("Guarda tu comprobante de pago. Si tienes alguna duda sobre tu reservación, escribe a los novios.", X, ANCHO, 5);
         y += 4;
