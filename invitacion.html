@@ -179,8 +179,8 @@ tick();setInterval(tick,1000);
 <script>
 (function(){
   var q=new URLSearchParams(location.search);
-  var nombre=(q.get('invitado')||'').trim();
-  var pases=(q.get('pases')||'').trim();
+  var nombre=(q.get('invitado')||q.get('i')||'').replace(/_/g,' ').trim();
+  var pases=(q.get('pases')||q.get('p')||'').trim();
   var btn=document.getElementById('btn-confirmar');
   if(nombre){
     var info=document.getElementById('invitado-info');
