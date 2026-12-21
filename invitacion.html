@@ -200,7 +200,8 @@ tick();setInterval(tick,1000);
     var msg=document.getElementById('mensaje-confirmacion');
     function gracias(){
       msg.innerHTML='<p style="margin:0;text-align:center">\u00a1Gracias por confirmar!</p><p style="margin:0;text-align:center;font-family:Birthstone,cursive;font-size:2.4rem;line-height:1.15;color:var(--azul)">'+nombre+'</p><p style="margin:0;text-align:center">Te esperamos.</p>';
-      msg.innerHTML+='<p style="margin:14px 0 0;text-align:center"><a class="btn alt" href="'+urlHospedaje+'" target="_blank" rel="noopener">Ver opciones de hospedaje</a></p>';
+      var urlReserva='https://aaguirrem0305.github.io/boda-andrea-alejandro/?i='+encodeURIComponent(nombre.replace(/ /g,'_'))+'&p='+nPases;
+      msg.innerHTML+='<p style="margin:14px 0 0;text-align:center"><a class="btn alt" href="'+urlReserva+'" target="_blank" rel="noopener">Reservar hospedaje</a></p>';
       msg.style.display='block';
       btn.disabled=true; btn.textContent='Asistencia confirmada \u2713';
       btn.style.opacity='.65'; btn.style.cursor='default';

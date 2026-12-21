@@ -624,23 +624,37 @@
       // precio. Sin combinaciones absurdas: la capacidad no pasa de
       // pases + 4 y las de 3 habitaciones solo si casi no sobra lugar.
       function combosParaPases(pases) {
-        var claves = ["estandar", "junior", "master"], lista = [];
-        for (var e = 0; e <= 3; e++) for (var j = 0; j <= 3; j++) for (var m = 0; m <= 3; m++) {
-          var cuartos = e + j + m;
-          if (cuartos < 1 || cuartos > 3) continue;
-          var c = { estandar: e, junior: j, master: m }, cap = 0, precio = 0;
-          claves.forEach(function (k) {
+        // Solo 3 opciones base: Estándar, Junior Suite y Master Suite.
+        // Con 4, 5 o 6 pases no se ofrece la Estándar sola.
+        var defs;
+        if (pases <= 2) {
+          defs = [{ estandar: 1 }, { junior: 1 }, { master: 1 }];
+        } else if (pases === 3) {
+          defs = [{ junior: 1 }, { master: 1 }];
+        } else if (pases === 4) {
+          defs = [{ junior: 1 },
+                  { master: 1, recomendada: true,
+                    nota: "Recomendada: el sofacama de la Junior Suite es pequeño." }];
+        } else {
+          // 5 y 6 pases: se recomienda rentar habitación extra, porque el
+          // sofá-cama de la Junior y la Master es pequeño.
+          defs = [{ master: 1 },
+                  { junior: 1, estandar: 1, recomendada: true,
+                    nota: "Recomendada: con habitación extra duermen más cómodos, el sofá-cama es pequeño." },
+                  { master: 1, estandar: 1, recomendada: true,
+                    nota: "Recomendada: con habitación extra duermen más cómodos, el sofá-cama es pequeño." }];
+        }
+        return defs.map(function (d) {
+          var c = { estandar: d.estandar || 0, junior: d.junior || 0, master: d.master || 0 };
+          var cap = 0, precio = 0, cuartos = 0;
+          ["estandar", "junior", "master"].forEach(function (k) {
             cap += c[k] * HABITACIONES[k].maxPersonas;
             precio += c[k] * HABITACIONES[k].precioNoche;
+            cuartos += c[k];
           });
-          if (cap < pases || cap > pases + 4) continue;
-          if (cuartos === 3 && cap > pases + 2) continue;
-          lista.push({ cuentas: c, cuartos: cuartos, capacidad: cap, precioCuartos: precio });
-        }
-        lista.sort(function (a, b) {
-          return a.precioCuartos - b.precioCuartos || a.cuartos - b.cuartos || a.capacidad - b.capacidad;
+          return { cuentas: c, cuartos: cuartos, capacidad: cap, precioCuartos: precio,
+                   recomendada: !!d.recomendada, nota: d.nota || "" };
         });
-        return lista.slice(0, 6);
       }
       function nombreCombo(c) {
         var partes = [];
@@ -676,8 +690,10 @@
           b.className = "opcion-pases";
           var elegida = estado.combo === claveCombo(combo.cuentas);
           b.setAttribute("aria-pressed", elegida ? "true" : "false");
-          b.innerHTML = "<strong>Opción " + (i + 1) + ": " + nombreCombo(combo.cuentas) + "</strong>" +
+          b.innerHTML = "<strong>Opción " + (i + 1) + ": " + nombreCombo(combo.cuentas) +
+            (combo.recomendada ? " ⭐ Recomendada" : "") + "</strong>" +
             '<span class="cap">Para hasta ' + combo.capacidad + " personas</span>" +
+            (combo.nota ? '<span class="cap">' + combo.nota + "</span>" : "") +
             '<span class="precio">Total: ' + fmt.format(totalCombo(combo)) + "</span>" +
             '<span class="incluye">Habitaciones y alimentos incluidos</span>' +
             '<span class="elegida">✓ Esta es la que elegiste</span>';
@@ -1176,7 +1192,10 @@
         estado.adultos = PASES;
         estado.ninos = 0;
         var opciones = combosParaPases(PASES);
-        if (opciones.length) aplicarCombo(opciones[0]);
+        if (opciones.length) {
+          var rec = opciones.filter(function (o) { return o.recomendada; })[0];
+          aplicarCombo(rec || opciones[0]);
+        }
         $("paso1-titulo").textContent = "Elige tus habitaciones";
         $("paso1-ayuda").textContent = "Estas opciones ya están hechas para tu grupo. Solo toca la que más te guste.";
         $("opciones-pases").style.display = "grid";
