@@ -600,6 +600,26 @@
         });
         return partes.join(" + ");
       }
+      // Con pases, una extra solo se suma si la capacidad actual no alcanza
+      // para hospedar a todos los pases (los pases incluyen al invitado).
+      function puedeAgregarExtra(k) {
+        if (estado.extras[k] >= 5) return false;
+        return PASES ? capacidadTotal() < PASES : true;
+      }
+      function revalidarExtras() {
+        if (!PASES) return;
+        // Quita extras que ya no hacen falta (p. ej. al subir la principal).
+        var cambio = true;
+        while (cambio) {
+          cambio = false;
+          for (var k of ["estandar", "junior", "master"]) {
+            if (estado.extras[k] > 0 &&
+                capacidadTotal() - HABITACIONES[k].maxPersonas >= PASES) {
+              estado.extras[k]--; cambio = true;
+            }
+          }
+        }
+      }
       function ajustarHuespedes() {
         var tope = topeHuespedes();
         if (estado.adultos > tope) estado.adultos = tope;
@@ -720,9 +740,9 @@
           var mas = document.createElement("button");
           mas.type = "button"; mas.textContent = "+";
           mas.setAttribute("aria-label", "Agregar una " + h.nombre + " extra");
-          mas.disabled = estado.extras[k] >= 5;
+          mas.disabled = !puedeAgregarExtra(k);
           mas.addEventListener("click", function () {
-            if (estado.extras[k] < 5) { estado.extras[k]++; ajustarHuespedes(); render(); }
+            if (puedeAgregarExtra(k)) { estado.extras[k]++; ajustarHuespedes(); render(); }
           });
           st.appendChild(menos); st.appendChild(valor); st.appendChild(mas);
           fila.appendChild(que); fila.appendChild(st);
@@ -732,6 +752,7 @@
 
       function elegirHabitacion(clave) {
         estado.hab = clave;
+        revalidarExtras();
         ajustarHuespedes();
         marcarGrupo("op-habitacion", "data-hab", clave);
         render();
