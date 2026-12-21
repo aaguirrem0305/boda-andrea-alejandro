@@ -434,21 +434,7 @@
             <p class="nota-recomendacion" id="nota-recomendacion" role="note"></p>
             <div id="extras-bloque">
               <p class="ayuda" id="extras-ayuda" style="margin-top:16px">¿Necesitas más habitaciones? Agrega habitaciones extras para tu grupo.</p>
-              <div id="extras-pregunta" style="display:none">
-                <p class="ayuda" style="margin-top:16px"><strong>¿Requieres habitación extra?</strong></p>
-                <div class="opciones" id="op-extra-si-no" role="group" aria-label="¿Requieres habitación extra?">
-                  <button type="button" class="opcion" data-extra-sn="si" aria-pressed="false"><strong>Sí</strong></button>
-                  <button type="button" class="opcion" data-extra-sn="no" aria-pressed="true"><strong>No</strong></button>
-                </div>
-                <div id="extras-cuantas" style="display:none">
-                  <p class="ayuda" style="margin-top:14px">¿Cuántas habitaciones extras?</p>
-                  <div class="opciones" id="op-extra-cuantas" role="group" aria-label="¿Cuántas habitaciones extras?">
-                    <button type="button" class="opcion" data-extra-n="1" aria-pressed="true"><strong>1 extra</strong></button>
-                    <button type="button" class="opcion" data-extra-n="2" aria-pressed="false"><strong>2 extras</strong></button>
-                  </div>
-                  <p class="ayuda" style="margin-top:10px">Elige el tipo de cada habitación extra:</p>
-                </div>
-              </div>
+              <p class="nota-recomendacion" id="nota-extra-novios" role="note" style="display:none">En caso de requerir habitación extra contactar a los novios</p>
               <div class="extras" id="extras"></div>
             </div>
           </div>
@@ -600,8 +586,7 @@
       };
 
       var estado = { hab: "estandar", estancia: "completa", adultos: 2, ninos: 0,
-                     extras: { estandar: 0, junior: 0, master: 0 },
-                     quiereExtra: false, numExtras: 1 };
+                     extras: { estandar: 0, junior: 0, master: 0 } };
       // Enlace personalizado desde la invitación: ?i=Nombre_Con_Guiones&p=N
       // (también ?invitado=&pases=). Los pases son el tope duro de huéspedes.
       var _q = new URLSearchParams(location.search);
@@ -629,18 +614,15 @@
         });
         return partes.join(" + ");
       }
-      // Con 5 o 6 pases se pregunta «¿Requieres habitación extra?» y,
-      // si dice que sí, puede agregar 1 o 2 extras para dormir más
-      // cómodos (el sofá-cama es pequeño), siempre con el tope duro de
-      // huéspedes = pases. Con menos de 5 pases no hay extra, como
-      // antes. Sin pases, hasta 5 extras de cada tipo, como antes.
+      // Con pases no se agregan habitaciones extras en la página: se
+      // muestra la nota de contactar a los novios. Sin pases, hasta 5
+      // extras de cada tipo, como antes.
       function totalExtras() {
         return estado.extras.estandar + estado.extras.junior + estado.extras.master;
       }
       function maxExtras() {
         if (!PASES) return 15;
-        if (PASES < 5 || !estado.quiereExtra) return 0;
-        return estado.numExtras; // 1 o 2, según eligió el invitado
+        return 0;
       }
       function puedeAgregarExtra(k) {
         if (PASES) return totalExtras() < maxExtras();
@@ -707,7 +689,8 @@
           aviso.textContent = PASES && PASES <= capacidadTotal()
             ? "Con esto llegas al total de tus pases: " + PASES + (PASES === 1 ? " huésped." : " huéspedes.")
             : "Con esto tus habitaciones llegan a su capacidad total de " + capacidadTotal() +
-              " personas. Si tu grupo es más grande, agrega una habitación extra.";
+              (PASES ? " personas. En caso de requerir habitación extra contactar a los novios."
+                     : " personas. Si tu grupo es más grande, agrega una habitación extra.");
           aviso.classList.add("visible");
         } else {
           aviso.classList.remove("visible");
@@ -738,7 +721,7 @@
         var caja = $("extras");
         if (!caja) return;
         caja.innerHTML = "";
-        if (PASES && !estado.quiereExtra) return;
+        if (PASES) return;
         ["estandar", "junior", "master"].forEach(function (k) {
           var h = HABITACIONES[k];
           var fila = document.createElement("div");
@@ -1123,30 +1106,6 @@
         }
       });
 
-      document.querySelectorAll("#op-extra-si-no .opcion").forEach(function (b) {
-        b.addEventListener("click", function () {
-          estado.quiereExtra = b.getAttribute("data-extra-sn") === "si";
-          marcarGrupo("op-extra-si-no", "data-extra-sn", estado.quiereExtra ? "si" : "no");
-          $("extras-cuantas").style.display = estado.quiereExtra ? "block" : "none";
-          if (estado.quiereExtra && totalExtras() === 0) estado.extras.estandar = 1;
-          revalidarExtras();
-          ajustarHuespedes();
-          render();
-        });
-      });
-      document.querySelectorAll("#op-extra-cuantas .opcion").forEach(function (b) {
-        b.addEventListener("click", function () {
-          estado.numExtras = parseInt(b.getAttribute("data-extra-n"), 10);
-          marcarGrupo("op-extra-cuantas", "data-extra-n", String(estado.numExtras));
-          // Al pasar a 2 extras se suma una Estándar por defecto; el
-          // invitado puede cambiar los tipos con los botones +/−.
-          while (totalExtras() < estado.numExtras) estado.extras.estandar++;
-          revalidarExtras();
-          ajustarHuespedes();
-          render();
-        });
-      });
-
       // Personalización desde la invitación y tope inicial por pases.
       if (INVITADO || PASES) {
         $("banner-nombre").textContent = INVITADO;
@@ -1181,11 +1140,10 @@
             "El sofá-cama de la Junior Suite y de la Master Suite es pequeño; " +
             "con una habitación extra duermen más cómodos.";
           nota.style.display = "block";
-          $("extras-ayuda").style.display = "none";
-          $("extras-pregunta").style.display = "block";
         }
-        // La habitación extra solo se ofrece con 5 o 6 pases.
-        if (PASES < 5) $("extras-bloque").style.display = "none";
+        // Con pases no se agregan extras aquí: nota para contactar a los novios.
+        $("extras-ayuda").style.display = "none";
+        $("nota-extra-novios").style.display = "block";
       }
       ajustarHuespedes();
       render();
