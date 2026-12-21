@@ -170,7 +170,7 @@ tick();setInterval(tick,1000);
 <section id="hospedaje">
   <h2>Hospedaje</h2>
   <p>Preparamos opciones de hospedaje en el Coral Cuernavaca Resort &amp; Spa para que te quedes con nosotros todo el fin de semana. Toca el botón y mira las opciones para tu grupo.</p>
-  <a class="btn alt" id="btn-hospedaje" href="https://aaguirrem0305.github.io/boda-andrea-alejandro/opciones-hospedaje-2-pases.pdf" target="_blank" rel="noopener">Ver opciones de hospedaje</a>
+  <a class="btn alt" id="btn-hospedaje" href="https://aaguirrem0305.github.io/boda-andrea-alejandro/opciones-hospedaje-2-pases.pdf?v=3" target="_blank" rel="noopener">Ver opciones de hospedaje</a>
 </section>
 
 <section id="confirmacion">
@@ -194,7 +194,7 @@ tick();setInterval(tick,1000);
     info.style.display='block';
     var clave='confirmado-v3:'+nombre.toLowerCase();
     var nPases=parseInt(pases,10); if(!(nPases>=1&&nPases<=6)) nPases=2;
-    var urlHospedaje='https://aaguirrem0305.github.io/boda-andrea-alejandro/opciones-hospedaje-'+nPases+'-pases.pdf';
+    var urlHospedaje='https://aaguirrem0305.github.io/boda-andrea-alejandro/opciones-hospedaje-'+nPases+'-pases.pdf?v=3';
     var btnHosp=document.getElementById('btn-hospedaje');
     if(btnHosp) btnHosp.href=urlHospedaje;
     var msg=document.getElementById('mensaje-confirmacion');
