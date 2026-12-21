@@ -64,7 +64,7 @@ img.art{width:100%;height:auto;display:block;border-radius:18px;box-shadow:0 10p
 /* Vestimenta */
 .codigo{font-family:'Montserrat',sans-serif;font-weight:700;letter-spacing:.3em;text-indent:.3em;font-size:1.05rem;text-transform:uppercase;color:var(--azul);margin:.3em 0}
 .aviso-colores{background:rgba(245,182,157,.28);border:1px solid var(--durazno);border-radius:14px;padding:18px 20px;margin-top:22px}
-#mensaje-confirmacion{display:none;background:rgba(255,255,255,.92);border:1.5px solid var(--coral);border-radius:16px;padding:22px;margin:18px auto 0;max-width:480px;box-shadow:0 8px 24px rgba(30,63,91,.12)}
+#mensaje-confirmacion{display:none;text-align:center;background:rgba(255,255,255,.92);border:1.5px solid var(--coral);border-radius:16px;padding:22px;margin:18px auto 0;max-width:480px;box-shadow:0 8px 24px rgba(30,63,91,.12)}
 footer{background:linear-gradient(170deg,var(--floral),var(--azul));color:var(--crema);padding:52px 26px 58px;margin-top:10px}
 footer h2{color:var(--durazno)}
 footer .logo-footer{width:120px;height:120px;display:block;margin:0 auto 10px;background-color:#fff;border-radius:50%}
@@ -192,7 +192,7 @@ tick();setInterval(tick,1000);
     var clave='confirmado:'+nombre.toLowerCase();
     var msg=document.getElementById('mensaje-confirmacion');
     function gracias(){
-      msg.innerHTML='<p style="margin:0">\u00a1Gracias por confirmar, '+nombre+'! Te esperamos.</p>';
+      msg.innerHTML='<p style="margin:0;text-align:center">\u00a1Gracias por confirmar!</p><p style="margin:0;text-align:center;font-family:Birthstone,cursive;font-size:2.4rem;line-height:1.15;color:var(--azul)">'+nombre+'</p><p style="margin:0;text-align:center">Te esperamos.</p>';
       msg.style.display='block';
       btn.disabled=true; btn.textContent='Asistencia confirmada \u2713';
       btn.style.opacity='.65'; btn.style.cursor='default';
@@ -211,7 +211,7 @@ tick();setInterval(tick,1000);
         {method:'POST',mode:'no-cors',body:datos})
         .then(function(){ localStorage.setItem(clave,'1'); gracias(); })
         .catch(function(){ btn.disabled=false; btn.textContent='Confirmar asistencia';
-          msg.innerHTML='<p style="margin:0">No se pudo registrar, revisa tu conexi\u00f3n e int\u00e9ntalo de nuevo.</p>';
+          msg.innerHTML='<p style="margin:0;text-align:center">No se pudo registrar, revisa tu conexi\u00f3n e int\u00e9ntalo de nuevo.</p>';
           msg.style.display='block'; });
     };
   }else{
