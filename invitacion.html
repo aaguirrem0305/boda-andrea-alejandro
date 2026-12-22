@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="audio" href="https://aaguirrem0305.github.io/boda-andrea-alejandro/musica-boda.mp3">
 <meta property="og:title" content="Invitación — Andrea &amp; Alejandro">
 <meta property="og:description" content="Dos historias, un mismo destino · 12 y 13 de noviembre de 2027">
 <meta property="og:type" content="website">
@@ -319,7 +320,7 @@ tick();setInterval(tick,1000);
 })();
 </script>
 
-<audio id="musica-fondo" src="https://aaguirrem0305.github.io/boda-andrea-alejandro/musica-boda.mp3" loop preload="auto"></audio>
+<audio id="musica-fondo" src="https://aaguirrem0305.github.io/boda-andrea-alejandro/musica-boda.mp3" loop preload="auto" autoplay muted playsinline></audio>
 <button id="btn-musica" type="button" aria-label="Reproducir la música de fondo" aria-pressed="false" title="Música de fondo" style="position:fixed;right:18px;bottom:18px;z-index:80;width:54px;height:54px;border-radius:50%;border:none;background:#1E3F5B;color:#fff;box-shadow:0 8px 22px rgba(13,43,69,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">
 <svg class="icono-play" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg>
 <svg class="icono-pausa" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
@@ -330,8 +331,10 @@ tick();setInterval(tick,1000);
 // de una página a otra continúa donde iba. Si el invitado la apaga en
 // una, queda apagada en la otra; si ambas pestañas están abiertas,
 // solo suena una (la otra se pausa y retoma al cerrarse la primera).
-// Autoplay al cargar; si el navegador lo bloquea, arranca con el
-// primer toque retomando la posición que llevaría.
+// Autoplay inmediato al cargar (con precarga en el <head>): primero se
+// intenta con sonido; si el navegador lo bloquea, arranca silenciada
+// para que la posición avance y se desilencia al primer toque (en la
+// invitación, al abrir el sobre), retomando donde llevaría.
 (function(){
   var audio=document.getElementById("musica-fondo");
   var boton=document.getElementById("btn-musica");
@@ -340,8 +343,9 @@ tick();setInterval(tick,1000);
   var idPagina=Math.random().toString(36).slice(2);
   var apagada=false;
   var pausadaPorOtra=false;
-  var yaSono=false;
+  var posicionAplicada=false;
   var estadoBase=null;
+  var intentoDesilenciar=0;
 
   function leer(){
     try{return JSON.parse(localStorage.getItem(CLAVE))||null;}catch(e){return null;}
@@ -364,15 +368,18 @@ tick();setInterval(tick,1000);
     return estadoBase.t+extra;
   }
   function aplicarPosicion(){
+    if(posicionAplicada)return;
     var pos=posicionObjetivo();
-    if(pos===null)return;
+    if(pos===null){posicionAplicada=true;return;}
+    if(audio.readyState<1)return;
     try{
       var d=audio.duration;
       audio.currentTime=(isFinite(d)&&d>0)?(pos%d):pos;
+      posicionAplicada=true;estadoBase=null;
     }catch(e){}
   }
   function reflejar(){
-    var sonando=!audio.paused;
+    var sonando=!audio.paused&&!audio.muted;
     boton.classList.toggle("sonando",sonando);
     var ip=boton.querySelector(".icono-play");
     var ipa=boton.querySelector(".icono-pausa");
@@ -381,16 +388,43 @@ tick();setInterval(tick,1000);
     boton.setAttribute("aria-pressed",sonando?"true":"false");
     boton.setAttribute("aria-label",sonando?"Pausar la música de fondo":"Reproducir la música de fondo");
   }
+  function reproducir(){
+    var p;
+    try{p=audio.play();}catch(e){p=null;}
+    return (p&&p.catch)?p:Promise.resolve();
+  }
   function intentar(){
-    if(apagada)return;
-    if(!yaSono)aplicarPosicion();
-    var p=audio.play();
-    if(p&&p.catch)p.catch(function(){});
+    if(apagada||pausadaPorOtra)return;
+    aplicarPosicion();
+    if(!audio.paused&&!audio.muted)return;
+    audio.muted=false;
+    reproducir().catch(function(){
+      // Autoplay con sonido bloqueado: arranca silenciada (permitido)
+      // para que avance la posición y se desilencia al primer toque.
+      if(apagada||pausadaPorOtra)return;
+      audio.muted=true;
+      reproducir().then(function(){
+        // Un intento de desilenciar sin toque, por si el navegador
+        // ya lo permite (p. ej. volvió de reservación); si pausa,
+        // se reanuda silenciada y espera el toque.
+        intentoDesilenciar=Date.now();
+        setTimeout(function(){
+          if(apagada||pausadaPorOtra||audio.paused||!audio.muted)return;
+          audio.muted=false;
+          setTimeout(function(){
+            if(!apagada&&!pausadaPorOtra&&audio.paused){
+              audio.muted=true;reproducir();
+            }
+            reflejar();
+          },250);
+        },400);
+      }).catch(function(){});
+    });
   }
   function arranque(ev){
     if(apagada||pausadaPorOtra)return;
-    if(ev.target&&boton.contains(ev.target))return;
-    if(audio.paused)intentar();
+    if(ev&&ev.target&&boton.contains(ev.target))return;
+    if(audio.paused||audio.muted)intentar();
   }
 
   var estado=leer();
@@ -400,9 +434,12 @@ tick();setInterval(tick,1000);
   }
 
   document.addEventListener("pointerdown",arranque);
+  document.addEventListener("touchstart",arranque,{passive:true});
+  document.addEventListener("click",arranque);
   document.addEventListener("keydown",arranque);
   audio.addEventListener("play",function(){
-    yaSono=true;estadoBase=null;pausadaPorOtra=false;
+    if(apagada){audio.pause();reflejar();return;}
+    pausadaPorOtra=false;
     reflejar();guardar();
   });
   audio.addEventListener("pause",function(){reflejar();guardar();});
@@ -430,26 +467,24 @@ tick();setInterval(tick,1000);
       reflejar();
     }else if(!nuevo.sonando&&pausadaPorOtra&&!apagada){
       pausadaPorOtra=false;
-      estadoBase=nuevo;yaSono=false;
+      estadoBase=nuevo;posicionAplicada=false;
       aplicarPosicion();
       intentar();
     }
   });
   boton.addEventListener("click",function(){
-    if(audio.paused){apagada=false;pausadaPorOtra=false;intentar();}
+    if(audio.paused||audio.muted){apagada=false;pausadaPorOtra=false;intentar();}
     else{apagada=true;audio.pause();}
     reflejar();guardar();
   });
 
-  if(audio.readyState>=1){
+  // Arranque inmediato, sin esperar metadatos; al llegar, se aplica
+  // la posición guardada si aún no se pudo.
+  audio.addEventListener("loadedmetadata",function(){
     aplicarPosicion();
-    if(!apagada)intentar();
-  }else{
-    audio.addEventListener("loadedmetadata",function(){
-      aplicarPosicion();
-      if(!apagada)intentar();
-    },{once:true});
-  }
+    if(!apagada&&audio.paused)intentar();
+  });
+  if(apagada)audio.pause();else intentar();
   reflejar();
 })();
 </script>
