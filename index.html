@@ -532,7 +532,7 @@
                 <tr><th>Estancia</th><td id="c-estancia"></td></tr>
                 <tr><th>Huéspedes</th><td id="c-huespedes"></td></tr>
                 <tr><th>Apartado 35% · 31 de enero de 2027</th><td id="c-pago1"></td></tr>
-                <tr><th>Segundo pago 35% · 31 de mayo de 2027</th><td id="c-pago2"></td></tr>
+                <tr><th>Segundo pago 35% · 31 de marzo de 2027</th><td id="c-pago2"></td></tr>
                 <tr><th>Restante 30% · 30 de septiembre de 2027</th><td id="c-pago3"></td></tr>
                 <tr class="total"><th>Total del paquete</th><td id="c-total"></td></tr>
                 <tr><th>Código de verificación</th><td id="c-codigo" class="folio"></td></tr>
@@ -706,7 +706,7 @@
           " — habitación y alimentos incluidos";
         $("total-parcialidades").innerHTML =
           "Aparta tu lugar con el 35%: " + fmt.format(r.pago1) + " antes del 31 de enero de 2027<br>" +
-          "Segundo pago 35%: " + fmt.format(r.pago2) + " el 31 de mayo de 2027<br>" +
+          "Segundo pago 35%: " + fmt.format(r.pago2) + " el 31 de marzo de 2027<br>" +
           "Restante 30%: " + fmt.format(r.pago3) + " el 30 de septiembre de 2027";
       }
 
@@ -861,7 +861,7 @@
           "Huéspedes: " + r.huespedes,
           "Total del paquete: " + fmt.format(r.total),
           "Apartado 35% (antes del 31 de enero de 2027): " + fmt.format(r.pago1),
-          "Segundo pago 35% (31 de mayo de 2027): " + fmt.format(r.pago2),
+          "Segundo pago 35% (31 de marzo de 2027): " + fmt.format(r.pago2),
           "Restante 30% (30 de septiembre de 2027): " + fmt.format(r.pago3),
           r.observaciones ? "Observaciones: " + r.observaciones : null
         ].filter(Boolean).join("\n");
@@ -1030,7 +1030,7 @@
           ["Huéspedes", r.adultos + " adultos, " + r.ninos + " niños (3 a 10 años)"],
           ["Total del paquete", fmt.format(r.total), true],
           ["Apartado 35%", fmt.format(r.pago1) + " · 31 de enero de 2027", true],
-          ["Segundo pago 35%", fmt.format(r.pago2) + " · 31 de mayo de 2027", true],
+          ["Segundo pago 35%", fmt.format(r.pago2) + " · 31 de marzo de 2027", true],
           ["Restante 30%", fmt.format(r.pago3) + " · 30 de septiembre de 2027", true],
           ["Código de verificación", codigoVerificacion(r)]
         ]);
@@ -1040,7 +1040,7 @@
         doc.setFontSize(11);
         doc.setTextColor(NEGRO[0], NEGRO[1], NEGRO[2]);
         parrafo("Aparta tu lugar con el 35% (" + fmt.format(r.pago1) + ") antes del 31 de enero de 2027; " +
-          "el segundo pago, 35% (" + fmt.format(r.pago2) + "), el 31 de mayo, y el restante 30% (" +
+          "el segundo pago, 35% (" + fmt.format(r.pago2) + "), el 31 de marzo, y el restante 30% (" +
           fmt.format(r.pago3) + "), el 30 de septiembre de 2027.", X, ANCHO, 5);
         y += 3;
         tabla([
