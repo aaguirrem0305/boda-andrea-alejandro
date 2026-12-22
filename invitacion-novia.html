@@ -76,9 +76,9 @@ img.art{width:100%;height:auto;display:block;border-radius:18px;box-shadow:0 10p
 .codigo{font-family:'Montserrat',sans-serif;font-weight:700;letter-spacing:.3em;text-indent:.3em;font-size:1.05rem;text-transform:uppercase;color:var(--azul);margin:.3em 0}
 .aviso-colores{background:rgba(245,182,157,.28);border:1px solid var(--durazno);border-radius:14px;padding:18px 20px;margin-top:22px}
 #mensaje-confirmacion{display:none;text-align:center;background:rgba(255,255,255,.92);border:1.5px solid var(--coral);border-radius:16px;padding:22px;margin:18px auto 0;max-width:480px;box-shadow:0 8px 24px rgba(30,63,91,.12)}
-footer{background:linear-gradient(170deg,var(--floral),var(--azul));color:var(--crema);padding:52px 26px 58px;margin-top:10px}
+footer{background:linear-gradient(170deg,var(--floral),var(--azul));color:var(--crema);padding:34px 26px 38px;margin-top:10px}
 footer h2{color:var(--durazno)}
-footer .logo-footer{width:120px;height:120px;display:block;margin:0 auto 10px;background-color:#fff;border-radius:50%}
+footer .logo-footer{width:120px;height:120px;display:block;margin:0 auto;background-color:#fff;border-radius:50%}
 @media (max-width:420px){section{padding:44px 20px}#reloj .unidad{width:66px}.evento .que{min-width:150px}}
 /* Brillo interactivo en toda la invitación (prueba) */
 #brillo-invitacion{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:120}
@@ -240,7 +240,7 @@ tick();setInterval(tick,1000);
   var pases=(q.get('pases')||q.get('p')||'').trim();
   var btn=document.getElementById('btn-confirmar');
   if(nombre){
-    var clave='confirmado-v6:'+nombre.toLowerCase();
+    var clave='confirmado-v7:'+nombre.toLowerCase();
     var nPases=parseInt(pases,10); if(!(nPases>=1&&nPases<=6)) nPases=2;
     var urlHospedaje='https://aaguirrem0305.github.io/boda-andrea-alejandro/opciones-hospedaje-'+nPases+'-pases.pdf?v=4';
     var btnHosp=document.getElementById('btn-hospedaje');
@@ -279,9 +279,6 @@ tick();setInterval(tick,1000);
 
 <footer>
   <div class="logo-footer logo-bg" role="img" aria-label="Logo A&amp;A"></div>
-  <h2>¡Los esperamos!</h2>
-  <p class="nombres" style="color:var(--crema);font-size:2.6rem">Andrea &amp; Alejandro</p>
-  <p>12 y 13 de noviembre de 2027<br>Coral Clubes Cuernavaca, Temixco, Morelos</p>
 </footer>
 <script>
 (function(){
