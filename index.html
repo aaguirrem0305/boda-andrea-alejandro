@@ -554,7 +554,7 @@
       <p>Coral Clubes Cuernavaca · Temixco, Morelos · 2027</p>
     </footer>
 
-    <audio id="musica-fondo" src="https://aaguirrem0305.github.io/boda-andrea-alejandro/musica-boda.mp3" loop preload="auto" autoplay></audio>
+    <audio id="musica-fondo" src="https://aaguirrem0305.github.io/boda-andrea-alejandro/musica-boda.mp3" loop preload="auto"></audio>
     <button class="btn-musica" id="btn-musica" type="button" aria-label="Reproducir la música de fondo" aria-pressed="false" title="Música de fondo">
       <svg class="icono-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.02 1.02 0 0 0 0-1.76L9.56 4.26A1.02 1.02 0 0 0 8 5.14z"/></svg>
       <svg class="icono-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
@@ -1150,53 +1150,133 @@
     </script>
 
     <script>
-      // ---------- Música de fondo ----------
-      // Se intenta el autoplay al cargar; si el navegador lo bloquea, la
-      // música arranca con el primer toque o clic del invitado en la
-      // página. El botón flotante permite prenderla o apagarla cuando sea.
-      (function () {
-        var audio = document.getElementById("musica-fondo");
-        var boton = document.getElementById("btn-musica");
-        if (!audio || !boton) return;
-        var apagadaPorInvitado = false;
+// Música de fondo sincronizada entre invitación y reservación:
+// guarda posición y estado en localStorage (mismo origen) y al pasar
+// de una página a otra continúa donde iba. Si el invitado la apaga en
+// una, queda apagada en la otra; si ambas pestañas están abiertas,
+// solo suena una (la otra se pausa y retoma al cerrarse la primera).
+// Autoplay al cargar; si el navegador lo bloquea, arranca con el
+// primer toque retomando la posición que llevaría.
+(function(){
+  var audio=document.getElementById("musica-fondo");
+  var boton=document.getElementById("btn-musica");
+  if(!audio||!boton)return;
+  var CLAVE="musica-boda-estado-v1";
+  var idPagina=Math.random().toString(36).slice(2);
+  var apagada=false;
+  var pausadaPorOtra=false;
+  var yaSono=false;
+  var estadoBase=null;
 
-        function reflejar() {
-          var sonando = !audio.paused;
-          boton.classList.toggle("sonando", sonando);
-          boton.setAttribute("aria-pressed", sonando ? "true" : "false");
-          boton.setAttribute("aria-label", sonando ? "Pausar la música de fondo" : "Reproducir la música de fondo");
-        }
+  function leer(){
+    try{return JSON.parse(localStorage.getItem(CLAVE))||null;}catch(e){return null;}
+  }
+  function guardar(){
+    if(pausadaPorOtra)return;
+    try{
+      localStorage.setItem(CLAVE,JSON.stringify({
+        t:audio.currentTime||0,
+        sonando:!audio.paused,
+        apagada:apagada,
+        ts:Date.now(),
+        origen:idPagina
+      }));
+    }catch(e){}
+  }
+  function posicionObjetivo(){
+    if(!estadoBase||typeof estadoBase.t!=="number")return null;
+    var extra=estadoBase.sonando?Math.max(0,(Date.now()-(estadoBase.ts||Date.now()))/1000):0;
+    return estadoBase.t+extra;
+  }
+  function aplicarPosicion(){
+    var pos=posicionObjetivo();
+    if(pos===null)return;
+    try{
+      var d=audio.duration;
+      audio.currentTime=(isFinite(d)&&d>0)?(pos%d):pos;
+    }catch(e){}
+  }
+  function reflejar(){
+    var sonando=!audio.paused;
+    boton.classList.toggle("sonando",sonando);
+    var ip=boton.querySelector(".icono-play");
+    var ipa=boton.querySelector(".icono-pausa");
+    if(ip)ip.style.display=sonando?"none":"block";
+    if(ipa)ipa.style.display=sonando?"block":"none";
+    boton.setAttribute("aria-pressed",sonando?"true":"false");
+    boton.setAttribute("aria-label",sonando?"Pausar la música de fondo":"Reproducir la música de fondo");
+  }
+  function intentar(){
+    if(apagada)return;
+    if(!yaSono)aplicarPosicion();
+    var p=audio.play();
+    if(p&&p.catch)p.catch(function(){});
+  }
+  function arranque(ev){
+    if(apagada||pausadaPorOtra)return;
+    if(ev.target&&boton.contains(ev.target))return;
+    if(audio.paused)intentar();
+  }
 
-        function intentarReproducir() {
-          var p = audio.play();
-          if (p && p.catch) p.catch(function () { /* autoplay bloqueado: se reintenta al primer toque */ });
-        }
+  var estado=leer();
+  if(estado&&Date.now()-(estado.ts||0)<30*60*1000){
+    estadoBase=estado;
+    apagada=!!estado.apagada;
+  }
 
-        function arranquePorToque(ev) {
-          if (apagadaPorInvitado) return;
-          if (ev.target && boton.contains(ev.target)) return;
-          intentarReproducir();
-        }
-        document.addEventListener("pointerdown", arranquePorToque);
-        document.addEventListener("keydown", arranquePorToque);
+  document.addEventListener("pointerdown",arranque);
+  document.addEventListener("keydown",arranque);
+  audio.addEventListener("play",function(){
+    yaSono=true;estadoBase=null;pausadaPorOtra=false;
+    reflejar();guardar();
+  });
+  audio.addEventListener("pause",function(){reflejar();guardar();});
+  var ultimoGuardado=0;
+  audio.addEventListener("timeupdate",function(){
+    var ahora=Date.now();
+    if(ahora-ultimoGuardado>1000){ultimoGuardado=ahora;guardar();}
+  });
+  window.addEventListener("pagehide",guardar);
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)guardar();
+  });
+  window.addEventListener("storage",function(ev){
+    if(ev.key!==CLAVE||!ev.newValue)return;
+    var nuevo;
+    try{nuevo=JSON.parse(ev.newValue);}catch(e){return;}
+    if(!nuevo||nuevo.origen===idPagina)return;
+    if(nuevo.apagada){
+      apagada=true;pausadaPorOtra=false;
+      if(!audio.paused)audio.pause();
+      reflejar();
+    }else if(nuevo.sonando&&!audio.paused){
+      pausadaPorOtra=true;
+      audio.pause();
+      reflejar();
+    }else if(!nuevo.sonando&&pausadaPorOtra&&!apagada){
+      pausadaPorOtra=false;
+      estadoBase=nuevo;yaSono=false;
+      aplicarPosicion();
+      intentar();
+    }
+  });
+  boton.addEventListener("click",function(){
+    if(audio.paused){apagada=false;pausadaPorOtra=false;intentar();}
+    else{apagada=true;audio.pause();}
+    reflejar();guardar();
+  });
 
-        audio.addEventListener("play", reflejar);
-        audio.addEventListener("pause", reflejar);
-
-        boton.addEventListener("click", function () {
-          if (audio.paused) {
-            apagadaPorInvitado = false;
-            intentarReproducir();
-          } else {
-            apagadaPorInvitado = true;
-            audio.pause();
-          }
-          reflejar();
-        });
-
-        intentarReproducir();
-        reflejar();
-      })();
-    </script>
+  if(audio.readyState>=1){
+    aplicarPosicion();
+    if(!apagada)intentar();
+  }else{
+    audio.addEventListener("loadedmetadata",function(){
+      aplicarPosicion();
+      if(!apagada)intentar();
+    },{once:true});
+  }
+  reflejar();
+})();
+</script>
   </body>
 </html>
