@@ -42,6 +42,10 @@ img.art{width:100%;height:auto;display:block;border-radius:18px;box-shadow:0 10p
 #sobre .tienes{font-family:'Montserrat',sans-serif;font-weight:600;letter-spacing:.32em;text-indent:.32em;font-size:.8rem;text-transform:uppercase;color:var(--floral);margin:52px 0 6px}
 #sobre .nombres-sobre{font-family:'Birthstone',cursive;font-weight:400;font-size:3.1rem;line-height:1.2;margin:.15em 0;color:var(--azul)}
 #sobre .toca{font-family:'Montserrat',sans-serif;letter-spacing:.24em;text-indent:.24em;font-size:.74rem;text-transform:uppercase;color:#D96F62;margin-top:26px;animation:pulso 1.8s ease-in-out infinite}
+#sobre .invitado-sobre{display:none;text-align:center;margin-top:10px}
+#sobre .invitado-sobre .para{display:block;text-align:center}
+#sobre .invitado-sobre .nombre-invitado{display:block;text-align:center;font-family:'Birthstone',cursive;font-weight:400;font-size:2.4rem;line-height:1.15;color:var(--azul)}
+#sobre .invitado-sobre .pases-invitado{display:block;text-align:center}
 @keyframes pulso{0%,100%{opacity:.55}50%{opacity:1}}
 #sobre.salir{opacity:0;transform:scale(1.05);pointer-events:none}
 /* Portada */
@@ -110,11 +114,24 @@ footer .logo-footer{width:120px;height:120px;display:block;margin:0 auto 10px;ba
     <div class="sello logo-bg" role="img" aria-label="Logo A&amp;A"></div>
     <p class="tienes">Tienes una invitación</p>
     <p class="nombres-sobre">Andrea &amp; Alejandro</p>
+    <div class="invitado-sobre" id="invitado-sobre"></div>
     <p class="toca">Toca para abrir</p>
   </div>
 </div>
 <script>
 function abrirSobre(e){e.classList.add('abierto');setTimeout(function(){e.classList.add('salir')},480);setTimeout(function(){e.style.display='none'},1450)}
+(function(){
+  var q=new URLSearchParams(location.search);
+  var nombre=(q.get('invitado')||q.get('i')||'').replace(/_/g,' ').trim();
+  var pases=(q.get('pases')||q.get('p')||'').trim();
+  if(!nombre)return;
+  var caja=document.getElementById('invitado-sobre');
+  var para=document.createElement('span'); para.className='para'; para.textContent='Invitación para:';
+  var nom=document.createElement('span'); nom.className='nombre-invitado'; nom.textContent=nombre;
+  caja.appendChild(para); caja.appendChild(nom);
+  if(pases){var p=document.createElement('span'); p.className='pases-invitado'; p.textContent='Pases: '+pases; caja.appendChild(p);}
+  caja.style.display='block';
+})();
 </script>
 
 <section id="portada">
@@ -210,7 +227,6 @@ tick();setInterval(tick,1000);
 
 <section id="confirmacion">
   <h2>Confirmación</h2>
-  <p id="invitado-info" style="display:none"></p>
   <p>Favor de confirmar asistencia</p>
   <button class="btn" type="button" id="btn-confirmar">Confirmar asistencia</button>
   <div id="mensaje-confirmacion" role="status">
@@ -224,9 +240,6 @@ tick();setInterval(tick,1000);
   var pases=(q.get('pases')||q.get('p')||'').trim();
   var btn=document.getElementById('btn-confirmar');
   if(nombre){
-    var info=document.getElementById('invitado-info');
-    info.innerHTML='<span style="display:block;text-align:center">Invitación para:</span><span style="display:block;text-align:center;font-family:Birthstone,cursive;font-size:2.4rem;line-height:1.15;color:var(--azul)">'+nombre+'</span>'+(pases?'<span style="display:block;text-align:center">Pases: '+pases+'</span>':''); info.style.textAlign='center';
-    info.style.display='block';
     var clave='confirmado-v6:'+nombre.toLowerCase();
     var nPases=parseInt(pases,10); if(!(nPases>=1&&nPases<=6)) nPases=2;
     var urlHospedaje='https://aaguirrem0305.github.io/boda-andrea-alejandro/opciones-hospedaje-'+nPases+'-pases.pdf?v=4';
