@@ -1140,6 +1140,11 @@
   var audio=document.getElementById("musica-fondo");
   var boton=document.getElementById("btn-musica");
   if(!audio||!boton)return;
+  // Reservaciones de la novia sin música (pedido 28 dic 2026): si viene
+  // ?lista=novia se quita el audio y el botón; el novio sigue igual.
+  if(new URLSearchParams(location.search).get("lista")==="novia"){
+    audio.pause();audio.removeAttribute("src");audio.remove();boton.remove();return;
+  }
   var CLAVE="musica-boda-estado-v1";
   var idPagina=Math.random().toString(36).slice(2);
   var apagada=false;
