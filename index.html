@@ -575,6 +575,11 @@
       var INVITADO = (_q.get("invitado") || _q.get("i") || "").replace(/_/g, " ").trim();
       var PASES = parseInt(_q.get("pases") || _q.get("p") || "", 10);
       if (!(PASES > 0)) PASES = null;
+      // Lista del invitado (28 dic 2026): la invitación del novio manda
+      // &lista=novio y la de la novia &lista=novia; viaja en el comentario
+      // para marcar la reservación en el Rooming. Sin parámetro = sin marca.
+      var _lista = (_q.get("lista") || "").toLowerCase();
+      var LISTA = _lista === "novia" ? "Novia" : (_lista === "novio" ? "Novio" : null);
       function cantidades() {
         var c = { junior: estado.extras.junior, master: estado.extras.master };
         c[estado.hab] += 1;
@@ -815,7 +820,8 @@
         datos.append("entry.1475510576", String(r.total));
         var comentario = "Código: " + codigoVerificacion(r) +
           " — Habitaciones: " + r.detalleHabitaciones +
-          (r.pases ? " · Pases: " + r.pases : "");
+          (r.pases ? " · Pases: " + r.pases : "") +
+          (r.lista ? " · Lista: " + r.lista : "");
         if (r.observaciones) comentario += " — " + r.observaciones;
         datos.append("entry.1595876637", comentario);
         datos.append("fvv", "1");
@@ -878,6 +884,7 @@
             ? h.nombre + " (" + h.camas + ")" : detalleHabitaciones(),
           detalleHabitaciones: detalleHabitaciones(),
           pases: PASES,
+          lista: LISTA,
           habForm: h.formValor,
           estancia: e.nombre,
           estForm: e.formValor,
