@@ -1167,12 +1167,11 @@
   var audio=document.getElementById("musica-fondo");
   var boton=document.getElementById("btn-musica");
   if(!audio||!boton)return;
-  // Reservaciones de la novia sin música (pedido 28 dic 2026): si viene
-  // ?lista=novia se quita el audio y el botón; el novio sigue igual.
-  if(new URLSearchParams(location.search).get("lista")==="novia"){
-    audio.pause();audio.removeAttribute("src");audio.remove();boton.remove();return;
-  }
-  var CLAVE="musica-boda-estado-v1";
+  // Música por lista: novia (?lista=novia) escucha su canción con clave
+  // propia para continuar desde su invitación; novio/sin lista, la suya.
+  var esNovia=new URLSearchParams(location.search).get("lista")==="novia";
+  if(esNovia)audio.src="https://aaguirrem0305.github.io/boda-andrea-alejandro/musica-boda-novia.mp3";
+  var CLAVE=esNovia?"musica-boda-novia-estado-v1":"musica-boda-estado-v1";
   var idPagina=Math.random().toString(36).slice(2);
   var apagada=false;
   var pausadaPorOtra=false;
